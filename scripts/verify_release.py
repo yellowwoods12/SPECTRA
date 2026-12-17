@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Consumer-side integrity checks for a downloaded GLANCE-100K copy.
+"""Consumer-side integrity checks for a downloaded SPECTRA copy.
 
 Usage:
     python scripts/verify_release.py [--data data/]

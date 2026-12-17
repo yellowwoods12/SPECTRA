@@ -1,16 +1,17 @@
-# GLANCE-100K
+# SPECTRA
 
-**A large-scale real-user dataset for next-item prediction and sequential
-recommendation** — the garment-feed behavior of 64,305 pseudonymized user
-profiles on the Glance lock-screen platform: 21.0M impressions and
-interactions over 364,224 products, with profile attributes, masked product
-metadata, and vision-language product embeddings.
+**A large-scale, attribute-rich dataset of temporal interactions and product
+exposures for sequential recommendation** — the garment-feed behavior of
+64,305 pseudonymized user profiles on the Glance lock-screen platform:
+21.0M impressions and interactions over 364,224 products, with
+profile attributes, masked product metadata, and vision-language product
+embeddings.
 
 [Download](#download) · [Data description](#whats-inside) · [Baselines](#evaluation-protocol-and-baselines) · [Stats report](docs/DATASET_REPORT.md) · License: [CC BY 4.0](LICENSE)
 
 ## Overview
 
-GLANCE-100K captures how users browse and engage with a garment content feed
+SPECTRA captures how users browse and engage with a garment content feed
 on the Glance lock-screen platform (US + India, 2025-09-23 → 2026-09-10).
 Unlike e-commerce click logs, these are *content-feed* events: products are
 rendered inside multi-product tiles, and engagement is logged per content
@@ -206,8 +207,8 @@ pre-registered held-out profiles: 3,312; their test items: 2,829
    long-tailed catalogs).
 4. Decide how to treat content-attributed expansions (rows sharing
    `(event_ts, seq)`): keep as-is (as shipped), collapse to a single item,
-   or down-weight — the paper accompanying this dataset reports the
-   sensitivity of standard baselines to this choice.
+   or down-weight — the SPECTRA paper reports the sensitivity of standard
+   baselines to this choice.
 
 **Baselines to start from:**
 
@@ -220,7 +221,7 @@ pre-registered held-out profiles: 3,312; their test items: 2,829
 
 ## Provenance & privacy
 
-Rows come from an internal Glance platform export (180.7M raw rows),
+Rows come from an internal export of the Glance platform (180.7M raw rows),
 processed through region/window guards and burst deduplication, with product
 variants resolved to their catalog parent garments (701,727 variants →
 364,224 released products). Full funnel and methodology:
@@ -269,17 +270,16 @@ or redistribute derived user-level data.
 
 ## Citation
 
-If you use GLANCE-100K in your work, please cite our publication. The
-reference will be added here upon publication; for now please cite this
-repository:
+If you use SPECTRA in your work, please cite the accompanying paper:
 
 ```bibtex
-@misc{glance100k,
-  title  = {GLANCE-100K: Real-User Garment-Feed Interactions
-            for Next-Item Prediction},
-  author = {Glance AI Research},
+@misc{spectra,
+  title  = {SPECTRA: A Large-Scale, Attribute-Rich Dataset of Temporal
+            Interactions and Product Exposures for Sequential Recommendation},
+  author = {Anonymous},
   year   = {2026},
-  note   = {Dataset release; publication reference to follow},
+  note   = {Under review at The ACM Web Conference 2027 (WWW '27);
+            citation to be updated upon publication},
 }
 ```
 

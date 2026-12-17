@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Download GLANCE-100K release assets into data/ and verify checksums.
+# Download SPECTRA release assets into data/ and verify checksums.
 #
 # Requires the GitHub CLI (https://cli.github.com/). Run from the repo root:
 #   bash scripts/download_data.sh [owner/repo]

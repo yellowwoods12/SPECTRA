@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Quickstart for GLANCE-100K.
+"""Quickstart for SPECTRA.
 
 Loads the three tables, builds per-profile interaction sequences for
 next-item prediction, and demonstrates the recommended leave-one-out split
