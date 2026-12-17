@@ -1,0 +1,76 @@
+{
+  "shape": {
+    "users_rows": 64305,
+    "events_rows": 21043410,
+    "items_rows": 364224,
+    "product_id_dense_1_to_N": true,
+    "events_columns": [
+      "uid",
+      "product_id",
+      "event_ts",
+      "event_type",
+      "session_num",
+      "seq",
+      "region"
+    ],
+    "no_slot_columns": true,
+    "event_join_closed": true,
+    "event_types": [
+      "apply_wallpaper",
+      "dislike_select",
+      "download",
+      "impression",
+      "like",
+      "remove",
+      "save",
+      "share",
+      "tap",
+      "try_on",
+      "un_save",
+      "unapply_wallpaper",
+      "unlike"
+    ],
+    "category_values": 34,
+    "category_other_pct": 6.81,
+    "material_coverage_pct": 81.3,
+    "description_coverage_pct": 100.0
+  },
+  "interaction_cleaning": {
+    "rule1_content_groups_dropped": 264,
+    "rule1_rows_dropped": 666,
+    "rule1_share_of_content_groups_pct": 0.021,
+    "rule2_same_item_rows_dropped": 7357,
+    "interactions_before": 3788954,
+    "interactions_after": 3780931,
+    "strength_ladder": "buy>save>try_on>like>share>download>apply_wallpaper>tap"
+  },
+  "text_fields_brand_scan": {
+    "name": 0,
+    "material": 0,
+    "description": 0,
+    "examples": []
+  },
+  "uuid_scan": {
+    "hits": 0,
+    "pass": true
+  },
+  "embeddings": {
+    "file": "product_embeddings.npy",
+    "model": "Qwen/Qwen3-VL-8B-Instruct",
+    "dim": 4096,
+    "dtype": "float16",
+    "rows": 364224,
+    "row_order": "row i <-> product_id i+1, same order as items.parquet",
+    "pooling": "last-layer hidden state at the last token (left padding), L2-normalized at compute time",
+    "inputs": "the RELEASED masked metadata (name, category, color, material, price+currency, gender, description \u2014 brand-scrubbed, no brand field) + the product image (max 512x512 px) from the internal catalogue",
+    "rows_with_image": 364224,
+    "norm_mean": 1.0,
+    "norm_min": 0.9998,
+    "norm_max": 1.0002,
+    "zero_rows": 0,
+    "all_finite": true,
+    "coverage_of_items": 1.0,
+    "source": "recomputed 2026-12-16 on GPU 0 by embed_released_v2.py (see vl4096_released/ and embed_released_v2.log); supersedes the snapshot vectors computed from unmasked internal metadata (brand included)",
+    "image_colourway_note": "images come from the training-time catalogue; for ~9% of products the pictured colourway may differ from the released colour field (product identity matches)"
+  }
+}

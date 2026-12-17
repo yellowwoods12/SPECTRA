@@ -5,8 +5,10 @@ Usage:
     python scripts/verify_release.py [--data data/]
 
 Checks: file presence, table shapes and schemas, join closure, dense ids,
-event ordering, vocabularies, and (if present) the embedding matrix. Prints
-PASS/FAIL per check and exits non-zero on any failure.
+event ordering, vocabularies, and the embedding matrix in whichever form it was
+downloaded — the two release-asset parts (`product_embeddings.npy.part1/2`) or
+the reassembled `product_embeddings.npy`. Prints PASS/FAIL per check and exits
+non-zero on any failure.
 """
 from __future__ import annotations
 
@@ -98,16 +100,52 @@ def main() -> int:
     check("no UUID-like strings in item text", leaked == 0)
 
     emb_path = os.path.join(d, "product_embeddings.npy")
+    part_paths = [os.path.join(d, f"product_embeddings.npy.part{i}") for i in (1, 2)]
+
+    def sampled_norms(arr, stride: int) -> np.ndarray:
+        """Row norms over a sample spread across the whole matrix."""
+        idx = np.arange(0, arr.shape[0], stride)
+        return np.linalg.norm(np.asarray(arr[idx], dtype=np.float32), axis=1)
+
+    def check_norms(label: str, norms: np.ndarray) -> None:
+        check(label,
+              bool(np.isfinite(norms).all()) and 0.99 < norms.mean() < 1.01
+              and float(norms.min()) > 0.98,
+              f"{len(norms):,} sampled rows, mean {norms.mean():.4f}, "
+              f"min {norms.min():.4f}")
+
     if os.path.exists(emb_path):
         E = np.load(emb_path, mmap_mode="r")
-        check("embeddings shape", E.shape == (364_224, 4096), str(E.shape))
+        check("embeddings shape", E.shape == (len(items), 4096), str(E.shape))
         check("embeddings dtype", E.dtype == np.float16, str(E.dtype))
-        norms = np.linalg.norm(E[: 100_000].astype(np.float32), axis=1)
-        check("embeddings finite + normalized (first 100k)",
-              bool(np.isfinite(norms).all()) and 0.99 < norms.mean() < 1.01,
-              f"mean norm {norms.mean():.4f}")
+        check_norms("embeddings finite + normalized", sampled_norms(E, 4))
+    elif any(os.path.exists(p) for p in part_paths):
+        # shipped form: the matrix is split into < 2 GiB release assets
+        present = [os.path.exists(p) for p in part_paths]
+        for p, ok in zip(part_paths, present):
+            check(f"file {os.path.basename(p)} exists", ok, p)
+        if not all(present):
+            print("SKIP  embedding parts incomplete — reassemble or re-download")
+        else:
+            parts = [np.load(p, mmap_mode="r") for p in part_paths]
+            rows = sum(a.shape[0] for a in parts)
+            check("embeddings parts cover every item", rows == len(items),
+                  f"{rows:,} rows across {len(parts)} parts")
+            check("embeddings parts width 4096",
+                  all(a.shape[1] == 4096 for a in parts),
+                  " + ".join(str(a.shape) for a in parts))
+            check("embeddings parts dtype",
+                  all(a.dtype == np.float16 for a in parts),
+                  " ".join(sorted({str(a.dtype) for a in parts})))
+            check_norms("embeddings finite + normalized",
+                        np.concatenate([sampled_norms(a, 4) for a in parts]))
+            # an all-zero row means a product never got embedded; sampling the
+            # row sums catches that without loading 3 GB
+            zero = sum(int((np.abs(np.asarray(a[::250], dtype=np.float32))
+                            .sum(axis=1) == 0).sum()) for a in parts)
+            check("embeddings no all-zero rows", zero == 0, f"{zero} found in sample")
     else:
-        print("SKIP  product_embeddings.npy not present")
+        print("SKIP  no embedding matrix or parts present")
 
     if FAILURES:
         print(f"\n{len(FAILURES)} check(s) FAILED")

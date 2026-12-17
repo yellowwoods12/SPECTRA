@@ -280,14 +280,14 @@ Post-build verification (`dataset/verification.json`):
     "row_order": "row i <-> product_id i+1, same order as items.parquet",
     "pooling": "last-layer hidden state at the last token (left padding), L2-normalized at compute time",
     "inputs": "the RELEASED masked metadata (name, category, color, material, price+currency, gender, description \u2014 brand-scrubbed, no brand field) + the product image (max 512x512 px) from the internal catalogue",
-    "status": "recompute running (embed_released_v2.py on GPU 0, started 2026-12-16 09:20, ETA ~17:15) \u2014 product_embeddings.npy still holds the superseded snapshot vectors until finalize; stats below are from the snapshot assembly and are re-measured at finalize",
+    "rows_with_image": 364224,
     "norm_mean": 1.0,
     "norm_min": 0.9998,
     "norm_max": 1.0002,
     "zero_rows": 0,
     "all_finite": true,
     "coverage_of_items": 1.0,
-    "source": "recomputed from dataset_v2/items.parquet by embed_released_v2.py (shards: vl4096_released/, log: embed_released_v2.log); supersedes the snapshot vectors computed from unmasked internal metadata (brand included)",
+    "source": "recomputed 2026-12-16 on GPU 0 by embed_released_v2.py (see vl4096_released/ and embed_released_v2.log); supersedes the snapshot vectors computed from unmasked internal metadata (brand included)",
     "image_colourway_note": "images come from the training-time catalogue; for ~9% of products the pictured colourway may differ from the released colour field (product identity matches)"
   }
 }
