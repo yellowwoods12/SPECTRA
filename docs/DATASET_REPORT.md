@@ -1,4 +1,4 @@
-# GLANCE-100K — dataset report for the WWW 2027 resource paper
+# SPECTRA — dataset report for the WWW 2027 resource paper
 
 A public-release candidate dataset for **next-item prediction** (sequential
 recommendation): the garment-feed interactions and impressions of a sampled
