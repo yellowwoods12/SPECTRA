@@ -1,0 +1,9 @@
+# downloaded / staged data files (shipped as release assets, not in git)
+data/*.parquet
+data/*.npy
+data/*.npy.part*
+data/SHA256SUMS.txt
+
+__pycache__/
+*.pyc
+.DS_Store
