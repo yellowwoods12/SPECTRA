@@ -1,9 +1,9 @@
-# SPECTRA — dataset report for the WWW 2027 resource paper
+# SPECTRA — dataset report
 
-A public-release candidate dataset for **next-item prediction** (sequential
-recommendation): the garment-feed interactions and impressions of a sampled
-cohort of Glance users, with user profile attributes and product metadata,
-fully pseudonymized and brand-masked.
+A public-release dataset for **next-item prediction** (sequential
+recommendation) and **cross-visit retrieval**: the garment-feed interactions
+and impressions of a sampled cohort of Glance users, with user profile
+attributes and product metadata, fully pseudonymized and brand-masked.
 
 **Source.** Internal Glance platform export ("the 100k set"), processed by the
 internal prep pipeline: US+IN region guard, window guard, burst deduplication
@@ -100,8 +100,15 @@ The events table is deliberately minimal for next-item prediction:
 placement columns of the raw stream are dropped).
 
 **Interaction cleaning.** A tap on multi-product content is expanded to one
-row per product (1.28M content groups cover 3.55M of the 3.79M interaction
-rows). Two rules then apply: (1) when the same session also logs a later
+row per product. A *content group* is the set of interaction rows sharing the
+same `uid`, `event_ts` and `seq` (the app's tap identifier for one rendered
+content card), so the grouping key is recoverable from the shipped columns
+without extra fields: 1,280,451 groups carry more than one row and cover
+3,543,256 of the 3,780,931 interaction rows, while the remaining 237,675
+interaction rows are singletons, i.e. direct single-product actions (counts
+are for the shipped, post-cleaning table).
+
+Two rules then apply: (1) when the same session also logs a later
 direct single-product interaction with one of the expanded products, the whole
 content group is dropped — the direct interaction is the real signal. This is
 rare: 264 groups
@@ -109,7 +116,7 @@ rare: 264 groups
 content groups) — the platform essentially never logs a follow-up direct
 product tap, so the content expansion remains the engagement record.
 (2) Same-product interactions within one session collapse to the strongest
-type (buy > save > try_on > like > share > download > tap):
+type (save > try_on > like > share > download > apply_wallpaper > tap):
 7357 redundant rows
 dropped. Interactions after cleaning:
 3,780,931.
@@ -214,7 +221,7 @@ released metadata).
 | brand strings inside item name/material/description | scrubbed with the catalog brand lexicon (11,966 brand values, case-folded with spelling variants) + retailer cores, at token boundaries (Aho–Corasick + lookaround regex, run to a fixpoint); function/fabric words that double as brand values ("and", "blend", "solid", …) are scrubbed only when they are the item's own brand |
 | product images | never shipped as files; released only as content vectors (`product_embeddings.npy`, computed from the released masked metadata + the image) |
 
-Post-build verification (`dataset/verification.json`):
+Post-build verification (`data/verification.json`):
 {
   "shape": {
     "users_rows": 64305,
@@ -259,7 +266,7 @@ Post-build verification (`dataset/verification.json`):
     "rule2_same_item_rows_dropped": 7357,
     "interactions_before": 3788954,
     "interactions_after": 3780931,
-    "strength_ladder": "buy>save>try_on>like>share>download>apply_wallpaper>tap"
+    "strength_ladder": "save>try_on>like>share>download>apply_wallpaper>tap"
   },
   "text_fields_brand_scan": {
     "name": 0,
@@ -292,7 +299,7 @@ Post-build verification (`dataset/verification.json`):
   }
 }
 
-## 9. Limitations (state in the paper)
+## 9. Limitations
 
 1. Behavioral data is Glance lock-screen/home feed context (US + IN only) — not
    general e-commerce.
@@ -304,16 +311,16 @@ Post-build verification (`dataset/verification.json`):
    the intended evaluation protocol.
 4. Attribute coverage is partial by design (we never infer attributes that are
    absent; nulls are informative).
-5. gender/color/price/currency/material on items extend the legal-review sample
-   scope (name + category only) — flagged for the same sign-off.
-6. The content embeddings use the released text plus images from the
+5. The content embeddings use the released text plus images from the
    training-time catalogue; for ~9% of products the pictured colourway may
    differ from the released `color` field, and image-derived structure (e.g.
    visible logos) may survive in the vectors — release terms prohibit
    embedding inversion.
 
-## 10. License and citation (proposal)
+## 10. License and terms of use
 
-Research-only license; no re-identification attempts (including embedding
-inversion); no redistribution of derived user-level data; attribution
-required. Suggested citation block to be filled with the paper reference.
+Released under the Creative Commons Attribution 4.0 International (CC BY 4.0)
+license: share and adapt freely, including commercially, with attribution.
+Independent of the license, the release terms ask that you do not attempt to
+re-identify any user or profile, attempt to invert the released embeddings, or
+redistribute derived user-level data.

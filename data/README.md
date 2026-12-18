@@ -18,5 +18,5 @@ Expected contents after download:
 | `events.parquet` | 204 MB |
 | `items.parquet` | 38 MB |
 | `product_embeddings.npy` | 2.98 GB (reassembled from `.part1` + `.part2`) |
-| `verification.json` | 4 KB |
+| `verification.json` | 2.4 KB |
 | `SHA256SUMS.txt` | — |

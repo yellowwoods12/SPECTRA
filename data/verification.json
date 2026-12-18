@@ -42,7 +42,7 @@
     "rule2_same_item_rows_dropped": 7357,
     "interactions_before": 3788954,
     "interactions_after": 3780931,
-    "strength_ladder": "buy>save>try_on>like>share>download>apply_wallpaper>tap"
+    "strength_ladder": "save>try_on>like>share>download>apply_wallpaper>tap"
   },
   "text_fields_brand_scan": {
     "name": 0,

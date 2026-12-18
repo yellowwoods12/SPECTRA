@@ -1,0 +1,70 @@
+{
+  "dataset": "SPECTRA",
+  "version": "v1.0.0",
+  "license": "CC BY 4.0",
+  "maintainer": "spectra@glance.com",
+  "schema": "see README.md and docs/DATASET_REPORT.md",
+  "files": [
+    {
+      "name": "events.parquet",
+      "role": "events",
+      "bytes": 213691150,
+      "sha256": "c8adc70aa19574d4fae1502b26695cb67727df913e73429ba08b71689b5c95f1",
+      "rows": 21043410
+    },
+    {
+      "name": "users.parquet",
+      "role": "users",
+      "bytes": 971103,
+      "sha256": "58dc9dcf0d2f905345abb32f2e6de7d931832ef325bd2540281df71bd252935c",
+      "rows": 64305
+    },
+    {
+      "name": "items.parquet",
+      "role": "items",
+      "bytes": 38982571,
+      "sha256": "e24059974256fa943790a8859192f40bb7636bfc2bebd5ed83bedccd5b10e9a8",
+      "rows": 364224
+    },
+    {
+      "name": "product_embeddings.npy.part1",
+      "role": "embeddings_part",
+      "bytes": 1491861632,
+      "sha256": "4a57449a51c8b1ba28cf3b4dd67c342bc798e4bb03450f57dc26e2c43c8f9f1f",
+      "shape": [
+        182112,
+        4096
+      ],
+      "dtype": "float16"
+    },
+    {
+      "name": "product_embeddings.npy.part2",
+      "role": "embeddings_part",
+      "bytes": 1491861632,
+      "sha256": "dd63e3788463df9754098e00429edead98260c4a26d285d6bf256643a5a20832",
+      "shape": [
+        182112,
+        4096
+      ],
+      "dtype": "float16"
+    },
+    {
+      "name": "verification.json",
+      "role": "checks",
+      "bytes": 2388,
+      "sha256": "c965244327137a2e05dc45526bd1249949cc56e31e5d7d44baa1e3724f555396"
+    },
+    {
+      "name": "README.md",
+      "role": "readme",
+      "bytes": 633,
+      "sha256": "7b3ec2c0e49aaab688d1b1cff79c80bd0e4ab3bbd6cbebca34fd063d0a36b3aa"
+    },
+    {
+      "name": "SHA256SUMS.txt",
+      "role": "checksums",
+      "bytes": 591,
+      "sha256": "aa5cfc8be11ce585a1af2ac9ccb78fb02256168813b074c34a7a0277f68f1f19"
+    }
+  ]
+}

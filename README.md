@@ -1,11 +1,10 @@
 # SPECTRA
 
-**A large-scale, attribute-rich dataset of temporal interactions and product
-exposures for sequential recommendation** — the garment-feed behavior of
-64,305 pseudonymized user profiles on the Glance lock-screen platform:
-21.0M impressions and interactions over 364,224 products, with
-profile attributes, masked product metadata, and vision-language product
-embeddings.
+**An exposure-aware fashion feed dataset for cross-visit recommendation** —
+the garment-feed behavior of 64,305 pseudonymized user profiles on the Glance
+lock-screen platform: 21.0M impressions and interactions over 364,224
+products, with profile attributes, masked product metadata, and
+vision-language product embeddings.
 
 [Download](#download) · [Data description](#whats-inside) · [Baselines](#evaluation-protocol-and-baselines) · [Stats report](docs/DATASET_REPORT.md) · License: [CC BY 4.0](LICENSE)
 
@@ -32,6 +31,8 @@ This repository provides:
   `Qwen/Qwen3-VL-8B-Instruct` (product image + the released metadata).
 - **`verification.json`** — post-build masking/integrity checks;
   `scripts/verify_release.py` re-runs consumer-side checks on your copy.
+- **`MANIFEST.json`** — every release asset with its byte size, SHA-256 digest
+  and row count; `make check` verifies a download against it.
 
 All direct identifiers are pseudonymized; personal attributes are bucketed or
 dropped; brand and retailer identity is removed from all released text. See
@@ -68,7 +69,7 @@ coverage, next-item properties) is in
 | `events.parquet` | 204 MB | event, sorted by `(uid, event_ts, seq)` |
 | `items.parquet` | 38 MB | product |
 | `product_embeddings.npy` | 2.98 GB | product (4096-d float16; row `i` ↔ `product_id = i+1`) |
-| `verification.json` | 4 KB | post-build masking checks |
+| `verification.json` | 2.4 KB | post-build masking checks |
 
 ### `users.parquet`
 
@@ -95,14 +96,29 @@ coverage, next-item properties) is in
 
 **Interaction semantics (important).** A tap on a multi-product tile is logged
 as one envelope carrying every product in the tile and expanded here to one
-row per product — those rows share `(uid, event_ts, seq)`. 93.7% of
-interaction rows come from such expansions; the platform does not log which
-product inside the tile was picked. Two cleaning rules are applied on top:
-content groups followed by a direct single-product interaction in the same
-session are dropped (264 groups, 0.02%), and same-product interactions within
-one session collapse to the strongest type (buy > save > try_on > like >
-share > download > tap; 7,357 rows). Consider this property when designing
-sequence labels (see [Baselines](#evaluation-protocol-and-baselines)).
+row per product — those rows share `(uid, event_ts, seq)`. That triple is the
+content-group key: a row whose triple is shared with other rows comes from a
+multi-product tile and carries an *expanded* (content-attributed) label; a row
+whose triple occurs once is a *direct* single-product action. In the shipped
+table 1,280,451 content groups are multi-row and account for 3,543,256
+interaction rows (93.7%); the remaining 237,675 interactions (6.3%) are
+direct. The platform does not log which product inside a tile was picked, so
+derive label provenance from the key instead of assuming item-level clicks:
+
+```python
+import numpy as np, pandas as pd
+ev   = pd.read_parquet("data/events.parquet")
+intr = ev[ev.event_type != "impression"].copy()
+size = intr.groupby(["uid", "event_ts", "seq"])["product_id"].transform("size")
+intr["provenance"] = np.where(size > 1, "expanded", "direct")
+```
+
+Two cleaning rules are applied on top: content groups followed by a direct
+single-product interaction in the same session are dropped (264 groups,
+0.02%), and same-product interactions within one session collapse to the
+strongest type (save > try_on > like > share > download > apply_wallpaper >
+tap; 7,357 rows). Consider this property when designing sequence labels (see
+[Baselines](#evaluation-protocol-and-baselines)).
 
 ### `items.parquet`
 
@@ -126,6 +142,7 @@ computed with the product image; coverage is 100%.
 
 ```python
 import numpy as np
+# after reassembling the two release parts (see Download)
 E = np.load("data/product_embeddings.npy", mmap_mode="r")
 v = E[41]          # vector for product_id = 42
 ```
@@ -141,7 +158,7 @@ v = E[41]          # vector for product_id = 42
   exposure-debiasing and exposure-aware evaluation studies.
 - **Content-attributed feedback.** Multi-product-tile engagements are a
   widespread but under-studied logging regime; the dataset preserves it
-  explicitly (via shared `(event_ts, seq)`) for work on attribution and
+  explicitly (via a shared `(uid, event_ts, seq)` triple) for work on attribution and
   denoising.
 - **Attribute-conditioned personalization.** Coarse profile attributes
   (gender, age band, body type) with deliberately partial coverage support
@@ -168,10 +185,13 @@ bash scripts/download_data.sh            # downloads into data/, verifies checks
 #   users.parquet  events.parquet  items.parquet  verification.json
 #   product_embeddings.npy.part1  product_embeddings.npy.part2  SHA256SUMS.txt
 # into data/, then:
-cd data && sha256sum -c SHA256SUMS.txt && cd ..
+make check                               # sha256sum -c + scripts/verify_release.py
 python scripts/reassemble_embeddings.py  # -> data/product_embeddings.npy
 python scripts/verify_release.py         # integrity checks on your copy
 ```
+
+`make` targets: `check`, `manifest` (rewrite `MANIFEST.json`), `reassemble`,
+`quickstart`.
 
 Requirements: `python ≥ 3.9`, `pandas`, `pyarrow`, `numpy`.
 
@@ -198,7 +218,7 @@ pre-registered held-out profiles: 3,312; their test items: 2,829
 **Recommended protocol** (matches the dataset's design):
 
 1. Work on the interaction stream (`event_type != "impression"`), ordered by
-   `(event_ts, seq)` per profile.
+   `(uid, event_ts, seq)` per profile.
 2. Chronological leave-one-out per profile: last interaction → test,
    second-to-last → validation. For a cleaner community comparison, restrict
    evaluation to the **pre-registered held-out profiles** (`is_heldout`).
@@ -206,9 +226,9 @@ pre-registered held-out profiles: 3,312; their test items: 2,829
    over all 364,224 products (sampled negatives distort metrics on
    long-tailed catalogs).
 4. Decide how to treat content-attributed expansions (rows sharing
-   `(event_ts, seq)`): keep as-is (as shipped), collapse to a single item,
-   or down-weight — the SPECTRA paper reports the sensitivity of standard
-   baselines to this choice.
+   `(uid, event_ts, seq)`): keep as-is (as shipped), collapse to a single item,
+   or down-weight. The choice changes Recall noticeably, so state the policy
+   you used when reporting numbers.
 
 **Baselines to start from:**
 
@@ -267,21 +287,6 @@ Independent of the license, and to protect the people in the data, we ask
 that you **do not**: attempt to re-identify any user or profile, attempt to
 invert the released embeddings to recover masked brand or item information,
 or redistribute derived user-level data.
-
-## Citation
-
-If you use SPECTRA in your work, please cite the accompanying paper:
-
-```bibtex
-@misc{spectra,
-  title  = {SPECTRA: A Large-Scale, Attribute-Rich Dataset of Temporal
-            Interactions and Product Exposures for Sequential Recommendation},
-  author = {Anonymous},
-  year   = {2026},
-  note   = {Under review at The ACM Web Conference 2027 (WWW '27);
-            citation to be updated upon publication},
-}
-```
 
 ## Contact
 
