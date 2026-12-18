@@ -50,7 +50,10 @@ dropped; brand and retailer identity is removed from all released text. See
 | products (`product_id`) | 364,224 |
 | window (UTC) | 2025-09-23 → 2026-09-10 |
 | regions (profile majority) | US 33,712 · IN 30,593 |
+| median profile activity | 3 sessions · 18 interactions · 95 impressions |
 | profiles with ≥2 / ≥10 interactions | 85.9% / 62.6% |
+| profiles with no interactions (exposure-only) | 8,262 |
+| items with no interactions (impression-only) | 3,413 |
 | repeat-consumption rate | 17.6% of interactions |
 | popularity concentration | top 1% of items hold 31.5% of events; top 10% hold 72.6% |
 | held-out profiles (pre-registered) | 3,312 (5.15%) |
@@ -80,7 +83,7 @@ coverage, next-item properties) is in
 | `first_event_date`, `last_event_date` | activity span |
 | `n_events`, `n_interactions`, `n_impressions`, `n_sessions` | lifetime counts |
 | `is_heldout` | pre-registered evaluation split (hash rule fixed before any modeling) |
-| `gender`, `age_band`, `body_type` | coarse declared/inferred attributes; 17.9% / 14.6% / 20.0% coverage; nulls are informative, never imputed |
+| `gender`, `age_band`, `body_type` | coarse declared/inferred attributes; 17.9% / 14.6% / 20.0% coverage (all three present: 9,357 profiles); nulls are informative, never imputed |
 
 ### `events.parquet`
 
@@ -100,8 +103,8 @@ row per product — those rows share `(uid, event_ts, seq)`. That triple is the
 content-group key: a row whose triple is shared with other rows comes from a
 multi-product tile and carries an *expanded* (content-attributed) label; a row
 whose triple occurs once is a *direct* single-product action. In the shipped
-table 1,280,451 content groups are multi-row and account for 3,543,256
-interaction rows (93.7%); the remaining 237,675 interactions (6.3%) are
+table 1,280,451 content groups are multi-row and account for 3,542,486
+interaction rows (93.7%); the remaining 238,445 interactions (6.3%) are
 direct. The platform does not log which product inside a tile was picked, so
 derive label provenance from the key instead of assuming item-level clicks:
 
@@ -127,8 +130,11 @@ tap; 7,357 rows). Consider this property when designing sequence labels (see
 | `product_id` | dense 1..364,224 (fresh id; the internal index never ships) |
 | `name` | product title, brand and retailer strings removed |
 | `category` | one of 34 readable garment-taxonomy labels derived deterministically from the name (`Other` ≈ 6.8%) |
-| `color`, `material`, `price`, `currency`, `gender` | catalog metadata (brand-scrubbed); material 81% coverage |
+| `color`, `material`, `price`, `currency`, `gender` | catalog metadata (brand-scrubbed); color 96.15% coverage, material 81.25% coverage |
 | `description` | generic catalog description, HTML-stripped and brand-scrubbed |
+
+After trimming and case-folding, `color` contains 38,398 distinct labels
+(42,549 before normalization), including spelling variants and compound values.
 
 ### `product_embeddings.npy`
 
@@ -154,7 +160,7 @@ v = E[41]          # vector for product_id = 42
   skew — without e-commerce cart bias (the surface is a content feed, not a
   store).
 - **Exposure-aware research.** The full impression stream ships alongside
-  interactions (4.6 impressions per interaction), enabling position-bias /
+  interactions (4.57 impressions per interaction), enabling position-bias /
   exposure-debiasing and exposure-aware evaluation studies.
 - **Content-attributed feedback.** Multi-product-tile engagements are a
   widespread but under-studied logging regime; the dataset preserves it

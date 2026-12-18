@@ -26,15 +26,18 @@ identity is removed from product metadata.**
 | eligible catalog garments | 368,855 |
 | **items present in events (released)** | **364,224** |
 
-Deduplication removes 3,975,784 interactions and
-125,956,176 impressions; **no profile is emptied by
-dedup** (all 64,305 input profiles survive).
+The region/window guard removes 16.5% of source records. Burst consolidation
+removes 86.1% of filtered rows, including 87.9% of renders and
+51.2% of interactions (3,975,784 interactions and
+125,956,176 impressions); **no profile is emptied by
+dedup** (all 64,305 input profiles survive). Attribution and
+within-session consolidation remove a further 0.04% of consolidated rows.
 
 ## 2. Release at a glance
 
 | quantity | value |
 |---|---|
-| user profiles (`uid`) | 64,305 |
+| user profiles (`uid`) | 64,305 (48,081 distinct platform users) |
 | events | 21,043,410 |
 | — interactions | 3,780,931 |
 | — impressions | 17,262,479 |
@@ -45,8 +48,9 @@ dedup** (all 64,305 input profiles survive).
 | window (UTC) | 2025-09-23 → 2026-09-10 |
 | held-out profiles (pre-registered eval split) | 3,312 (5.15%) |
 
-A `uid` is one profile; the release does not publish which profiles share a
-platform account. The eval split is assigned by the pre-registered hash rule
+A `uid` is one profile; multiple profiles may correspond to the same platform
+user, and the release does not publish which profiles share an account. The
+eval split is assigned by the pre-registered hash rule
 `crc32(profile) % 100 < 5` **before any modeling** (verified: 0 derivation
 mismatches).
 
@@ -64,6 +68,7 @@ mismatches).
 | ≥2 interactions (trainable next-item sequences) | 55,214 |
 | ≥5 interactions | 48,502 |
 | ≥10 interactions | 40,234 |
+| no interactions (exposure-only profiles) | 8,262 |
 
 **Region (profile majority):** US 33,712 · IN 30,593.
 **Profile attributes** (joined from platform profile tables; coverage is
@@ -71,6 +76,7 @@ partial, values are coarse and declared/inferred — see §8):
 gender 17.9% (male 6,047 · female 5,482),
 age band 14.6% (25-34 2,721 · 35-44 2,563 · 45-54 2,068 · 18-24 1,250 · 55-69 682 · 70+ 73),
 body type 20.0% (mid 4,109 · petite 2,252 · curvy 1,828 · lean 1,506 · mid_plus 1,157 · curvy_full 1,128 · muscular 532 · full 247 · plus 70 · stocky 14).
+All three attributes are present for 9,357 profiles.
 
 ## 4. Events (events.parquet)
 One `event_type` column unifies the interaction ladder and impressions:
@@ -104,7 +110,7 @@ row per product. A *content group* is the set of interaction rows sharing the
 same `uid`, `event_ts` and `seq` (the app's tap identifier for one rendered
 content card), so the grouping key is recoverable from the shipped columns
 without extra fields: 1,280,451 groups carry more than one row and cover
-3,543,256 of the 3,780,931 interaction rows, while the remaining 237,675
+3,542,486 of the 3,780,931 interaction rows, while the remaining 238,445
 interaction rows are singletons, i.e. direct single-product actions (counts
 are for the shipped, post-cleaning table).
 
@@ -154,8 +160,13 @@ Items with ≥1 interaction: 360,811
 (impression-only: 3,413).
 
 Metadata coverage: name 99.96%
-(null = fully scrubbed), description 100.0%,
+(null = fully scrubbed), color 96.15%,
+description 100.0%,
 material 81.25%.
+After trimming and case-folding, `color` contains
+38,398 distinct labels
+(42,549 before normalization), including
+spelling variants and compound values.
 Category: 34 readable labels derived deterministically
 from the item name (garment taxonomy; `Other` = 6.81%
 — the source catalog has no readable category field, only an opaque code).
