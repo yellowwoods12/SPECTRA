@@ -56,7 +56,7 @@
   },
   "embeddings": {
     "file": "product_embeddings.npy",
-    "model": "Qwen/Qwen3-VL-8B-Instruct",
+    "model": "Qwen/Qwen3-VL-Embedding-8B",
     "dim": 4096,
     "dtype": "float16",
     "rows": 364224,

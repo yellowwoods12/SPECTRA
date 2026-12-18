@@ -41,7 +41,7 @@ dedup** (all 64,305 input profiles survive).
 | impressions per interaction | 4.57 |
 | sessions (per-profile) | 1,348,254 |
 | items | 364,224 |
-| product content embeddings | 364,224 × 4096 (Qwen/Qwen3-VL-8B-Instruct) |
+| product content embeddings | 364,224 × 4096 (Qwen/Qwen3-VL-Embedding-8B) |
 | window (UTC) | 2025-09-23 → 2026-09-10 |
 | held-out profiles (pre-registered eval split) | 3,312 (5.15%) |
 
@@ -171,7 +171,7 @@ The release ships one precomputed content vector per product, so cold-start,
 content-based retrieval and multimodal-fusion baselines run without the (unreleased)
 raw images.
 
-- **Model**: Qwen/Qwen3-VL-8B-Instruct (vision-language transformer); one vector per product.
+- **Model**: Qwen/Qwen3-VL-Embedding-8B (vision-language transformer); one vector per product.
 - **Input**: the product image (≤ 512×512 px, ≈ 334 vision tokens) alongside a
   prompt built from exactly the released metadata fields (name, category,
   color, material, price+currency, gender, description — brand-scrubbed; the
@@ -280,7 +280,7 @@ Post-build verification (`data/verification.json`):
   },
   "embeddings": {
     "file": "product_embeddings.npy",
-    "model": "Qwen/Qwen3-VL-8B-Instruct",
+    "model": "Qwen/Qwen3-VL-Embedding-8B",
     "dim": 4096,
     "dtype": "float16",
     "rows": 364224,

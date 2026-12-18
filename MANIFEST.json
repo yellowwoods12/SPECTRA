@@ -51,8 +51,8 @@
     {
       "name": "verification.json",
       "role": "checks",
-      "bytes": 2388,
-      "sha256": "c965244327137a2e05dc45526bd1249949cc56e31e5d7d44baa1e3724f555396"
+      "bytes": 2389,
+      "sha256": "bb2b24d6b73602e3c39dc112c1a3e52e2085ba94120b4fe289a8fd5e61e7cb2c"
     },
     {
       "name": "README.md",
@@ -64,7 +64,7 @@
       "name": "SHA256SUMS.txt",
       "role": "checksums",
       "bytes": 591,
-      "sha256": "aa5cfc8be11ce585a1af2ac9ccb78fb02256168813b074c34a7a0277f68f1f19"
+      "sha256": "05b90c187c8eede663e09a3be6bc899d86f1d034e46fa1f69846f785415b0317"
     }
   ]
 }

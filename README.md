@@ -28,7 +28,7 @@ This repository provides:
   readable category, color, material, price, gender, and a generic
   description.
 - **`product_embeddings.npy`** — one 4096-d content vector per product from
-  `Qwen/Qwen3-VL-8B-Instruct` (product image + the released metadata).
+  `Qwen/Qwen3-VL-Embedding-8B` (product image + the released metadata).
 - **`verification.json`** — post-build masking/integrity checks;
   `scripts/verify_release.py` re-runs consumer-side checks on your copy.
 - **`MANIFEST.json`** — every release asset with its byte size, SHA-256 digest
@@ -133,7 +133,7 @@ tap; 7,357 rows). Consider this property when designing sequence labels (see
 ### `product_embeddings.npy`
 
 One content vector per product, computed with
-[Qwen3-VL-8B-Instruct](https://huggingface.co/Qwen/Qwen3-VL-8B-Instruct):
+[Qwen3-VL-Embedding-8B](https://huggingface.co/Qwen/Qwen3-VL-Embedding-8B):
 input = the product image (≤ 512×512 px) + a prompt of exactly the released
 metadata fields (name, category, color, material, price+currency, gender,
 description — brand is never an input). Vector = last-layer hidden state at
